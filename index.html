@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Новогодняя викторина</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.15) 0%, transparent 25%),
+      radial-gradient(circle at 80% 10%, rgba(255,255,255,0.12) 0%, transparent 22%),
+      radial-gradient(circle at 50% 90%, rgba(255,255,255,0.08) 0%, transparent 30%),
+      linear-gradient(180deg, #0b1a3a 0%, #1a2f6b 45%, #2d4a8a 75%, #e8f0ff 100%);
+    position: relative;
+  }
+  .snowflakes {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1;
+  }
+  .snowflakes span {
+    position: absolute; top: -10vh; color: #fff; font-size: 22px;
+    opacity: 0.85; animation: fall linear infinite;
+    text-shadow: 0 0 8px rgba(255,255,255,0.8);
+  }
+  .snowflakes span:nth-child(1)  { left: 5%;  animation-duration: 9s;  animation-delay: 0s; }
+  .snowflakes span:nth-child(2)  { left: 15%; animation-duration: 12s; animation-delay: 2s; font-size: 14px; }
+  .snowflakes span:nth-child(3)  { left: 25%; animation-duration: 8s;  animation-delay: 4s; }
+  .snowflakes span:nth-child(4)  { left: 35%; animation-duration: 14s; animation-delay: 1s; font-size: 18px; }
+  .snowflakes span:nth-child(5)  { left: 45%; animation-duration: 10s; animation-delay: 3s; }
+  .snowflakes span:nth-child(6)  { left: 55%; animation-duration: 13s; animation-delay: 5s; font-size: 16px; }
+  .snowflakes span:nth-child(7)  { left: 65%; animation-duration: 9s;  animation-delay: 2.5s; }
+  .snowflakes span:nth-child(8)  { left: 75%; animation-duration: 11s; animation-delay: 0.5s; font-size: 20px; }
+  .snowflakes span:nth-child(9)  { left: 85%; animation-duration: 15s; animation-delay: 4s; }
+  .snowflakes span:nth-child(10) { left: 92%; animation-duration: 10s; animation-delay: 6s; font-size: 14px; }
+  .snowflakes span:nth-child(11) { left: 10%; animation-duration: 16s; animation-delay: 7s; }
+  .snowflakes span:nth-child(12) { left: 70%; animation-duration: 12s; animation-delay: 8s; font-size: 16px; }
+  @keyframes fall {
+    0%   { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.9; }
+    100% { transform: translateY(110vh) translateX(40px) rotate(360deg); opacity: 0.2; }
+  }
+  .tree {
+    position: fixed; bottom: 0; font-size: 90px; z-index: 2;
+    filter: drop-shadow(0 0 12px rgba(0,255,120,0.4));
+    animation: sway 4s ease-in-out infinite; pointer-events: none;
+  }
+  .tree-left  { left: 8px;  animation-delay: 0s; }
+  .tree-right { right: 8px; animation-delay: 2s; }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+  @media (max-width: 640px) { .tree { font-size: 60px; opacity: 0.6; } }
+  .card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    padding: 32px 24px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 3px rgba(255,215,0,0.3), 0 0 40px rgba(255,215,0,0.25);
+    text-align: center;
+    position: relative;
+    z-index: 5;
+  }
+  h1 { font-size: 26px; margin-bottom: 8px; color: #1a2f6b; }
+  .subtitle { color: #666; margin-bottom: 24px; font-size: 15px; }
+  .btn {
+    display: block; width: 100%; padding: 16px; margin: 12px 0; border: none;
+    border-radius: 16px; font-size: 18px; font-weight: 600; cursor: pointer;
+    transition: transform .1s, box-shadow .2s; color: #fff;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  .btn:active { transform: translateY(0); }
+  .btn-mom { background: linear-gradient(135deg, #ff6b9d, #ff3d7f); box-shadow: 0 6px 20px rgba(255,61,127,0.4); }
+  .btn-dad { background: linear-gradient(135deg, #4a90e2, #2b6cb0); box-shadow: 0 6px 20px rgba(74,144,226,0.4); }
+  .progress { color: #888; font-size: 14px; margin-bottom: 12px; }
+  .question { font-size: 20px; font-weight: 600; color: #1a2f6b; margin-bottom: 20px; line-height: 1.4; }
+  .answer {
+    display: block; width: 100%; padding: 14px 16px; margin: 10px 0;
+    border: 2px solid #d8e0f0; border-radius: 14px; background: #f7f9ff;
+    font-size: 16px; text-align: left; cursor: pointer; transition: all .15s; color: #222;
+  }
+  .answer:hover { border-color: #764ba2; background: #eef2ff; transform: translateX(4px); }
+  .answer.correct { background: #d4f8d4; border-color: #34c759; color: #1a5c1a; }
+  .answer.wrong   { background: #ffd6d6; border-color: #ff3b30; color: #7a0000; }
+  .answer:disabled { cursor: default; transform: none; }
+  .score { font-size: 26px; font-weight: 700; color: #ff3d7f; margin: 16px 0; }
+  .result-emoji { font-size: 60px; margin-bottom: 8px; }
+  .back-link { margin-top: 20px; display: inline-block; color: #4a90e2; cursor: pointer; font-size: 15px; text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="snowflakes" aria-hidden="true">
+    <span>❄</span><span>❅</span><span>❆</span><span>❄</span>
+    <span>❅</span><span>❆</span><span>❄</span><span>❅</span>
+    <span>❆</span><span>❄</span><span>❅</span><span>❆</span>
+  </div>
+  <div class="tree tree-left">🎄</div>
+  <div class="tree tree-right">🎄</div>
+  <main class="card" id="app"></main>
+
+<script>
+const QUIZ = {
+  mom: {
+    title: "Викторина для мамы 💐",
+    questions: [
+      { q: "Какой адрес в Ленинграде совпадал с московским адресом Жени Лукашина в фильме «Ирония судьбы»?",
+        options: ["3-я улица Строителей, дом 25, квартира 12", "2-я улица Садовая, дом 15, квартира 10", "Улица Маяковского, дом 12, квартира 25"], correct: 0 },
+      { q: "Кто исполнил песню «Пять минут» в фильме «Карнавальная ночь»?",
+        options: ["Людмила Гурченко", "Алла Пугачёва", "Валентина Толкунова"], correct: 0 },
+      { q: "Что забыл в лесу главный герой мультфильма «Падал прошлогодний снег»?",
+        options: ["Ёлку", "Топор", "Варежки"], correct: 0 },
+      { q: "Какое желание загадывала Настя в сказке «Морозко», когда дедушка спрашивал, тепло ли ей?",
+        options: ["«Тепло, Морозушко, тепло, батюшка»", "«Дайте шубу потеплее»", "«Хочу домой к печке»"], correct: 0 }
+    ]
+  },
+  dad: {
+    title: "Викторина для папы 👨",
+    questions: [
+      { q: "Сколько мне лет?", options: ["13", "12", "16", "11"], correct: 0 },
+      { q: "Старше ли меня кот Пушистик?", options: ["Да", "Нет", "Старше на пару месяцев"], correct: 1 },
+      { q: "В каком я классе?", options: ["В 7", "В 5", "В 6", "Уже закончил школу"], correct: 0 },
+      { q: "Оставался ли я на 2 год?", options: ["Да, естественно, ещё как!", "Нет"], correct: 1 }
+    ]
+  }
+};
+
+const app = document.getElementById('app');
+let state = { player: null, index: 0, score: 0 };
+
+function renderMenu() {
+  app.innerHTML = `
+    <h1>🎄 Новогодняя викторина 🎅</h1>
+    <p class="subtitle">Выбери, для кого играем:</p>
+    <button class="btn btn-mom" onclick="startGame('mom')">Для мамы 💐</button>
+    <button class="btn btn-dad" onclick="startGame('dad')">Для папы 👨</button>
+  `;
+}
+
+function startGame(player) {
+  state = { player, index: 0, score: 0 };
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const quiz = QUIZ[state.player];
+  const q = quiz.questions[state.index];
+  const progress = `${state.index + 1} / ${quiz.questions.length}`;
+  app.innerHTML = `
+    <div class="progress">${quiz.title} — вопрос ${progress}</div>
+    <div class="question">${q.q}</div>
+    <div id="answers"></div>
+  `;
+  const answersBox = document.getElementById('answers');
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer';
+    btn.textContent = opt;
+    btn.onclick = () => handleAnswer(i);
+    answersBox.appendChild(btn);
+  });
+}
+
+function handleAnswer(choice) {
+  const quiz = QUIZ[state.player];
+  const q = quiz.questions[state.index];
+  const buttons = document.querySelectorAll('.answer');
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    if (i === choice && i !== q.correct) b.classList.add('wrong');
+  });
+  if (choice === q.correct) state.score++;
+  setTimeout(() => {
+    state.index++;
+    if (state.index < quiz.questions.length) renderQuestion();
+    else renderResult();
+  }, 900);
+}
+
+function renderResult() {
+  const quiz = QUIZ[state.player];
+  const total = quiz.questions.length;
+  const s = state.score;
+  let emoji, text;
+  if (s === total) { emoji = "🏆"; text = "Идеально! Ты знаешь всё!"; }
+  else if (s >= total - 1) { emoji = "🌟"; text = "Отлично! Почти всё верно!"; }
+  else if (s >= total / 2) { emoji = "👍"; text = "Неплохо, но можно лучше!"; }
+  else { emoji = "🙈"; text = "Есть куда расти!"; }
+  app.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <h1>${text}</h1>
+    <div class="score">${s} из ${total}</div>
+    <button class="btn btn-mom" onclick="startGame('${state.player}')">Пройти ещё раз</button>
+    <span class="back-link" onclick="renderMenu()">← В меню</span>
+  `;
+}
+
+renderMenu();
+</script>
+</body>
+</html>
